@@ -1,0 +1,79 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client-js"
+  //output   = "../app/generated/prisma"
+}
+
+datasource db {
+  provider = "mysql"
+  //url= env("DATABASE_URL")
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  name      String
+  email     String   @unique
+  password  String
+  role      Role     @default(USER)
+  createdAt DateTime @default(now())
+
+  events      Event[]
+  orders      Order[]
+  memberships Membership[]
+}
+
+enum Role {
+  ADMIN
+  ORGANIZER
+  USER
+}
+
+model Event {
+  id          Int      @id @default(autoincrement())
+  title       String
+  description String
+  location    String
+  date        DateTime
+  price       Float
+  createdAt   DateTime @default(now())
+
+  organizerId Int
+  organizer   User @relation(fields: [organizerId], references: [id])
+
+  tickets Ticket[]
+}
+
+model Ticket {
+  id      Int     @id @default(autoincrement())
+  qrCode  String  @unique
+  eventId Int
+  orderId Int
+  used    Boolean @default(false)
+
+  event Event @relation(fields: [eventId], references: [id])
+  order Order @relation(fields: [orderId], references: [id])
+}
+
+model Order {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  total     Float
+  createdAt DateTime @default(now())
+
+  user    User     @relation(fields: [userId], references: [id])
+  tickets Ticket[]
+}
+
+model Membership {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  type      String
+  startDate DateTime
+  endDate   DateTime
+
+  user User @relation(fields: [userId], references: [id])
+}
